@@ -1,2 +1,4 @@
-requests
+flask
+flask-jwt-extended
 geopy
+requests
