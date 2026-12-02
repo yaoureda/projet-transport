@@ -1,19 +1,19 @@
 from flask import Flask, request, make_response
 from flask_jwt_extended import JWTManager, jwt_required, get_jwt_identity
-# import gpxpy
-import folium
-import compute
+import json
+
+from core import Profile, render
+import sample
 
 app = Flask("2")
 jwt = JWTManager(app)
 
-# @app.route("/route", methods=["POST"])
-# def route():
-#     src = request.json["src"]
-#     dst = request.json["dst"]
-#     landmarks = compute.sample if "default" in request.arg else request.json["landmarks"] 
+profiles = {
+    "car" : Profile(5000),
+    "foot": Profile(5001)
+}
 
-#     return 200, compute.path(src, dst, landmarks, 20)
+
 
 def in_or(key, d, fallback):
     if key in d:
@@ -21,14 +21,29 @@ def in_or(key, d, fallback):
     return fallback
 
 @app.route("/route", methods=["GET"])
-def route():
-    src = in_or("src", request.args, compute.sample.src)
-    dst = in_or("dst", request.args, compute.sample.dst)
-    landmarks = compute.sample.L
+def route_get():
+    src = in_or("src", request.args, sample.src)
+    dst = in_or("dst", request.args, sample.dst)
+    landmarks = sample.landmarks
+    profile = profiles[in_or("profile", request.args, "car")]
     p = int(in_or("p", request.args, 20))
-    path = compute.path(src, dst, landmarks, p)
+
+    path = profile.path(src, dst, landmarks, p)
+    gpx = profile.gpx(path)
     
-    return compute.render_map(path, landmarks).get_root().render()
+    return render(path, landmarks, gpx).get_root().render()
+
+@app.route("/route", methods=["POST"])
+def route_post():
+    src = in_or("src", request.json, sample.src)
+    dst = in_or("dst", request.json, sample.dst)
+    landmarks = sample.landmarks
+    profile = profiles[in_or("profile", request.json, "car")]
+    p = int(in_or("p", request.json, 20))
+    
+    return profile.gpx(profile.path(src, dst, landmarks, p))
+
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080)

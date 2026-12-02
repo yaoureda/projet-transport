@@ -1,4 +1,6 @@
 flask
 flask-jwt-extended
+folium
 geopy
+polyline
 requests
