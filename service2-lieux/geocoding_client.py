@@ -20,7 +20,7 @@ def geocode(req):
 
     response = requests.get(
         GEOCODE_URL,
-        params={"q": req},
+        params={"label": req},
         timeout=TIMEOUT
     )
 
