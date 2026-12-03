@@ -1,0 +1,99 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: service 2
+meta:
+  id: wrk_25726048d231450985a70b4f8aae1e83
+  created: 1796304556986
+  modified: 1796304556986
+  description: ""
+collection:
+  - url: http://localhost:3002/graphql
+    name: New Request
+    meta:
+      id: req_2cdffcfe77cd484b91e6d5c75fde53e4
+      created: 1796304596854
+      modified: 1796304997473
+      isPrivate: false
+      description: ""
+      sortKey: -1796304596854
+    method: POST
+    body:
+      mimeType: application/graphql
+      text: '{"query":"query { geocode_arr_dep(start: \"gare de nantes\", end: \"imt
+        atlantique\", type: TOILET) { start { label lat lon } end { label lat
+        lon } nearest_location { location { label lat lon } total_distance_km }
+        } }"}'
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: http://localhost:3002/graphql
+    name: New Request
+    meta:
+      id: req_73e7f6a4b1bc4897816aace5b0f0a3f7
+      created: 1796304854121
+      modified: 1796304958769
+      isPrivate: false
+      description: ""
+      sortKey: -1796304854121
+    method: POST
+    body:
+      mimeType: application/graphql
+      text: '{"query":"query { get_nearest_location(type: PARK, start_lat: 47.2184,
+        start_lon: -1.5536, end_lat: 47.2455, end_lon: -1.5584) { location {
+        label lat lon } total_distance_km } }"}'
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: http://localhost:3002/graphql
+    name: New Request
+    meta:
+      id: req_01033c9756d54e6e9eb4658ca6eaad3d
+      created: 1796304926178
+      modified: 1796304961144
+      isPrivate: false
+      description: ""
+      sortKey: -1796304926178
+    method: POST
+    body:
+      mimeType: application/graphql
+      text: '{"query":"query { get_locations(type: PARK) { label lat lon } }"}'
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_724dd19e0c2bb75900b3c39619f38946b93249c4
+    created: 1796304556988
+    modified: 1796304556988
+environments:
+  name: Base Environment
+  meta:
+    id: env_724dd19e0c2bb75900b3c39619f38946b93249c4
+    created: 1796304556988
+    modified: 1796304556988
+    isPrivate: false

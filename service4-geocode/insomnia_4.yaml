@@ -1,0 +1,58 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: service 4
+meta:
+  id: wrk_5cd8183d80ca4f0da99bb36c9efd25e3
+  created: 1796305160450
+  modified: 1796305160450
+  description: ""
+collection:
+  - url: http://localhost:3005/geocode?label=gare de nantes
+    name: New Request
+    meta:
+      id: req_4da93259fe7d4d6aa5858d0148d1eacd
+      created: 1796305169794
+      modified: 1796305193028
+      isPrivate: false
+      description: ""
+      sortKey: -1796305169794
+    method: GET
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: http://localhost:3005/locations
+    name: New Request
+    meta:
+      id: req_b656ee49175b48d8bbadc67960d5c60c
+      created: 1796305201062
+      modified: 1796305214056
+      isPrivate: false
+      description: ""
+      sortKey: -1796305201062
+    method: GET
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_d2adf2af9f0a94fef08c5c187b9d55aabb57fd2a
+    created: 1796305160461
+    modified: 1796305160461
+environments:
+  name: Base Environment
+  meta:
+    id: env_d2adf2af9f0a94fef08c5c187b9d55aabb57fd2a
+    created: 1796305160456
+    modified: 1796305160456
+    isPrivate: false
