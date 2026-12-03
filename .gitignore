@@ -11,3 +11,11 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Variables d'environnement
+.env
+.env.local
