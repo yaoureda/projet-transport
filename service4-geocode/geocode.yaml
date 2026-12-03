@@ -1,0 +1,110 @@
+openapi: 3.0.0
+
+info:
+  title: Geocoding API
+  version: 1.0.0
+  description: API de géocodage des lieux à Nantes avec un cache MongoDB.
+
+servers:
+  - url: http://localhost:3005
+
+paths:
+  /geocode:
+    get:
+      summary: Géocoder un lieu
+      description: >
+        Recherche un lieu dans MongoDB.
+        Si le lieu n'est pas enregistré, interroge l'API IGN
+        et enregistre le résultat dans MongoDB.
+
+      parameters:
+        - name: label
+          in: query
+          required: true
+          description: Nom du lieu à géocoder
+          schema:
+            type: string
+          example: imt atlantique
+
+      responses:
+        '200':
+          description: Coordonnées du lieu ou null si aucun résultat
+          content:
+            application/json:
+              schema:
+                type: object
+                nullable: true
+                properties:
+                  label:
+                    type: string
+                  lat:
+                    type: number
+                    format: double
+                  lon:
+                    type: number
+                    format: double
+              example:
+                label: imt atlantique
+                lat: 47.282103
+                lon: -1.521652
+
+        '400':
+          description: Paramètre label manquant ou invalide
+          content:
+            application/json:
+              example:
+                error: Missing or invalid label
+
+        '502':
+          description: Échec du géocodage
+          content:
+            application/json:
+              example:
+                error: Geocoding failed
+
+  /locations:
+    get:
+      summary: Récupérer tous les lieux enregistrés
+      description: Retourne tous les lieux stockés dans MongoDB.
+
+      responses:
+        '200':
+          description: Liste des lieux enregistrés
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Location'
+              example:
+                - label: imt atlantique
+                  lat: 47.282103
+                  lon: -1.521652
+
+        '500':
+          description: Échec de la récupération des lieux
+          content:
+            application/json:
+              example:
+                error: Failed to retrieve locations
+
+components:
+  schemas:
+    Location:
+      type: object
+      required:
+        - label
+        - lat
+        - lon
+      properties:
+        label:
+          type: string
+          example: imt atlantique
+        lat:
+          type: number
+          format: double
+          example: 47.282103
+        lon:
+          type: number
+          format: double
+          example: -1.521652
