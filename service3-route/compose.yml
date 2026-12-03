@@ -40,7 +40,7 @@ services:
 
   osrm-car:
     <<: *profile
-    ports: ["5000:5000"]
+    # ports: ["5000:5000"]
     environment: { PROFILE: car }
     depends_on:
       init-car:
@@ -48,11 +48,18 @@ services:
     
   osrm-foot:
     <<: *profile
-    ports: ["5001:5000"]
+    # ports: ["5001:5000"]
     environment: { PROFILE: foot }
     depends_on:
       init-foot:
         condition: service_completed_successfully
+
+  service3:
+    build: .
+    ports: ["8080:8080"]
+    depends_on:
+      - osrm-car
+      - osrm-foot
 
 
 

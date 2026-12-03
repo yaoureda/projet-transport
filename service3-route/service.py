@@ -9,8 +9,8 @@ app = Flask("2")
 jwt = JWTManager(app)
 
 profiles = {
-    "car" : Profile(5000),
-    "foot": Profile(5001)
+    "car" : Profile("http://osrm-car:5000"),
+    "foot": Profile("http://osrm-foot:5000")
 }
 
 

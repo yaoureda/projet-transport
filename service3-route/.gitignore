@@ -1,1 +1,6 @@
 pbf
+.venv
+__pycache__
+
+# heavy OpenStreetMap files
+pbf

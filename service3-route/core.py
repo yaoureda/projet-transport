@@ -16,8 +16,8 @@ def serialize_points(points: list[point]):
     return ";".join(f"{lon:.6f},{lat:.6f}" for lat, lon in points)
 
 class Profile():
-    def __init__(self, port: int):
-        self.endpoint = f"http://127.0.0.1:{port}"
+    def __init__(self, endpoint: str):
+        self.endpoint = endpoint
 
     def call(self, service: str, points: list[point], params = {}):
         resp = requests.get(f"{self.endpoint}/{service}/v1/meow/{serialize_points(points)}", params)
