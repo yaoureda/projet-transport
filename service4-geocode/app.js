@@ -1,7 +1,7 @@
 // Imports
 const express = require("express");
 const { geocode } = require("./geocoding");
-const { connectDB } = require("./db");
+const { connectDB, locations } = require("./db");
 
 // Initialisation
 const app = express();
@@ -28,6 +28,27 @@ app.get("/geocode", async (req, res) => {
 
         return res.status(502).json({
             error: "Geocoding failed"
+        });
+    }
+});
+
+// Endpoint de récupération de tous les lieux
+// GET http://localhost:3005/locations
+app.get("/locations", async (req, res) => {
+
+    try {
+        const result = await locations.find(
+            {},
+            { projection: { _id: 0 } }
+        ).toArray();
+
+        return res.json(result);
+
+    } catch (error) {
+        console.error(error);
+
+        return res.status(500).json({
+            error: "Failed to retrieve locations"
         });
     }
 });
