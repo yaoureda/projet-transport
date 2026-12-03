@@ -45,9 +45,15 @@ services:
         condition: service_healthy
 
   geocoding:
-    build: ./service4-geocode
+    build: ./service4-geocoding
     ports:
       - "3005:3005"
+    environment:
+      MONGO_URI: mongodb://root:example@mongo:27017/?authSource=admin
+      MONGO_DB: geocoding_db
+    depends_on:
+      mongo:
+        condition: service_healthy
 
 volumes:
   mongo_data:
