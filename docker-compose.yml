@@ -37,9 +37,17 @@ services:
     environment:
       MONGO_URI: mongodb://root:example@mongo:27017/
       MONGO_DB: lieux_db
+      GEOCODE_URL: http://geocoding:3005/geocode
     depends_on:
+      geocoding:
+        condition: service_started
       mongo:
         condition: service_healthy
+
+  geocoding:
+    build: ./service4-geocode
+    ports:
+      - "3005:3005"
 
 volumes:
   mongo_data:
