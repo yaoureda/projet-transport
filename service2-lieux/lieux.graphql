@@ -3,8 +3,7 @@ enum LocationType {
   TOILET
 }
 
-type Query {
-  geocode(req: String!): Location                        
+type Query {                      
   geocode_arr_dep(start: String!, end: String!, type: LocationType): Trip  
   get_locations(type: LocationType!): [Location]   
   get_nearest_location(

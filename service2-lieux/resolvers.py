@@ -1,15 +1,10 @@
 # RESOLVERS GRAPHQL DU SERVICE 2 
 
 # Imports
-from geocoding import geocode, geocode_arr_dep
+from geocoding_client import geocode_arr_dep
 from utils import find_nearest_location
 from database import COLLECTIONS
-
-
-# Resolver de la requête geocode
-# Test Insomnia : query { geocode(req: "gare de nantes") { label lat lon } }
-def resolve_geocode(_, info, req):                          
-    return geocode(req)                                     
+                                    
 
 
 # Resolver de la requête départ arrivée 

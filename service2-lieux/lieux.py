@@ -23,8 +23,7 @@ type_defs = load_schema_from_path("lieux.graphql")
 
 location_type = EnumType("LocationType", LocationType)
 
-query = QueryType()                                                
-query.set_field("geocode", r.resolve_geocode)                     
+query = QueryType()                                                                   
 query.set_field("geocode_arr_dep", r.resolve_geocode_arr_dep)   
 query.set_field("get_locations", r.resolve_get_locations)   
 query.set_field("get_nearest_location", r.resolve_get_nearest_location)    
