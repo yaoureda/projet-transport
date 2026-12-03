@@ -1,104 +1,65 @@
+include:
+  - service3-route/compose.yml
+
+
 
 services:
   mongo:
     image: mongo
-    restart: always
-    ports:
-      - "27017:27017"
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: example
+    profiles: [service2]
+    ports: ["27017:27017"]
     volumes:
       - mongo_data:/data/db
+    restart: always
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "-u", "root", "-p", "example", "--authenticationDatabase", "admin", "--eval", "db.adminCommand('ping').ok"]
       interval: 5s
       timeout: 5s
       retries: 10
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
 
   mongo-express:
     image: mongo-express
+    profiles: [service2]
+    ports: ["8081:8081"]
     restart: always
-    ports:
-      - "8081:8081"
+    depends_on:
+      mongo:
+        condition: service_healthy
     environment:
       ME_CONFIG_MONGODB_ADMINUSERNAME: root
       ME_CONFIG_MONGODB_ADMINPASSWORD: example
       ME_CONFIG_MONGODB_URL: mongodb://root:example@mongo:27017/
       ME_CONFIG_BASICAUTH: "false"
-    depends_on:
-      mongo:
-        condition: service_healthy
 
   lieux:
     build: ./service2-lieux
-    ports:
-      - "3002:3002"
-    environment:
-      MONGO_URI: mongodb://root:example@mongo:27017/
-      MONGO_DB: lieux_db
-      GEOCODE_URL: http://geocoding:3005/geocode
+    profiles: [service2]
+    ports: ["3002:3002"]
     depends_on:
       geocoding:
         condition: service_started
       mongo:
         condition: service_healthy
-
-  geocoding:
-    build: ./service4-geocode
-    ports:
-      - "3005:3005"
-    environment:
-      MONGO_URI: mongodb://root:example@mongo:27017/
-      MONGO_DB: geocoding_db
-    depends_on:
-      mongo:
-        condition: service_healthy
-
-volumes:
-  mongo_data:
-
-services:
-  mongo:
-    image: mongo
-    restart: always
-    ports:
-      - "27017:27017"
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: example
-    volumes:
-      - mongo_data:/data/db
-    healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "-u", "root", "-p", "example", "--authenticationDatabase", "admin", "--eval", "db.adminCommand('ping').ok"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  mongo-express:
-    image: mongo-express
-    restart: always
-    ports:
-      - "8081:8081"
-    environment:
-      ME_CONFIG_MONGODB_ADMINUSERNAME: root
-      ME_CONFIG_MONGODB_ADMINPASSWORD: example
-      ME_CONFIG_MONGODB_URL: mongodb://root:example@mongo:27017/
-      ME_CONFIG_BASICAUTH: "false"
-    depends_on:
-      mongo:
-        condition: service_healthy
-
-  lieux:
-    build: ./service2-lieux
-    ports:
-      - "3002:3002"
     environment:
       MONGO_URI: mongodb://root:example@mongo:27017/
       MONGO_DB: lieux_db
+      GEOCODE_URL: http://geocoding:3005/geocode
+
+  geocoding:
+    build: ./service4-geocode
+    profiles: [service4]
+    ports: ["3005:3005"]
     depends_on:
       mongo:
         condition: service_healthy
+    environment:
+      MONGO_URI: mongodb://root:example@mongo:27017/
+      MONGO_DB: geocoding_db
+
+
 
 volumes:
   mongo_data:

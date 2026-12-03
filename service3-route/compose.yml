@@ -17,7 +17,7 @@ x-init: &init
       touch $$flag
   volumes:
     - osrm-data:/data
-    - /pbf/${PBF:?}.osm.pbf:/data/region.osm.pbf:ro
+    - ./pbf/${PBF:?}.osm.pbf:/data/region.osm.pbf:ro
 
 x-profile: &profile
   <<: *image
@@ -32,30 +32,33 @@ x-profile: &profile
 services:
   init-car:
     <<: *init
+    profiles: [service3]
     environment: { PROFILE: car }
   
   init-foot:
     <<: *init
+    profiles: [service3]
     environment: { PROFILE: foot }
 
   osrm-car:
     <<: *profile
-    # ports: ["5000:5000"]
-    environment: { PROFILE: car }
+    profiles: [service3]
     depends_on:
       init-car:
         condition: service_completed_successfully
+    environment: { PROFILE: car }
     
   osrm-foot:
     <<: *profile
-    # ports: ["5001:5000"]
-    environment: { PROFILE: foot }
+    profiles: [service3]
     depends_on:
       init-foot:
         condition: service_completed_successfully
+    environment: { PROFILE: foot }
 
   service3:
     build: .
+    profiles: [service3]
     ports: ["8080:8080"]
     depends_on:
       - osrm-car

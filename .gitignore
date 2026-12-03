@@ -19,3 +19,8 @@ npm-debug.log*
 # Variables d'environnement
 .env
 .env.local
+
+# helix
+.ignore
+
+service3-route/pbf
