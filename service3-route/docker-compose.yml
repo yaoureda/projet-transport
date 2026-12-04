@@ -23,7 +23,7 @@ x-profile: &profile
   <<: *image
   entrypoint: ["/bin/sh", "-c"]
   command:
-    - osrm-routed --algorithm mld /data/$$PROFILE/region.osrm
+    - osrm-routed --algorithm mld --max-table-size 1000 /data/$$PROFILE/region.osrm
   volumes:
     - osrm-data:/data:ro
 
@@ -55,14 +55,6 @@ services:
       init-foot:
         condition: service_completed_successfully
     environment: { PROFILE: foot }
-
-  service3:
-    build: .
-    profiles: [service3]
-    ports: ["8080:8080"]
-    depends_on:
-      - osrm-car
-      - osrm-foot
 
 
 
