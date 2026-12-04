@@ -1,11 +1,21 @@
 from flask import Flask, request, make_response
 from flask_jwt_extended import JWTManager, jwt_required, get_jwt_identity
-import json
+import json, os
 
 from core import Profile, render
 import sample
 
-app = Flask("2")
+
+
+PORT   = int(os.getenv("ROUTE_PORT", 5000))
+SECRET = os.getenv("JWT_SECRET")
+
+app = Flask("route")
+
+app.config["JWT_SECRET_KEY"] = SECRET
+app.config["JWT_TOKEN_LOCATION"]= ["headers","cookies"]
+app.config["JWT_COOKIE_SECURE"] = False
+
 jwt = JWTManager(app)
 
 profiles = {
@@ -46,4 +56,4 @@ def route_post():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8080)
+    app.run(host="0.0.0.0", port=PORT)
