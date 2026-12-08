@@ -32,8 +32,6 @@ services:
       - osrm-car
       - osrm-foot
     env_file: .env
-    environment:
-      - PYTHONUNBUFFERED=1
 
   geocoding:
     build: ./service4-geocode

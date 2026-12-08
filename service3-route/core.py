@@ -1,8 +1,6 @@
 from enum import Enum
-import os
-
+import os, math
 import folium
-import geopy.distance
 import polyline
 
 from wrapper import point, osrm
@@ -28,11 +26,16 @@ def path(profile: str, src: point, dst: point, landmarks: dict[str, list[point]]
     indices, _ = greedy(len(landmarks_points), d, max_time)
     return [src] + [landmarks_points[i] for i in indices[1:-1]] + [dst]
 
-def min_dist(a: point, b: point) -> float:
-    return geopy.distance.geodesic(a, b).meters
+def haversine(a: point, b: point) -> float:
+    a_lat, a_lon = math.radians(a.lat), math.radians(a.lon)
+    b_lat, b_lon = math.radians(b.lat), math.radians(b.lon)
+    dlat = b_lat - a_lat
+    dlon = b_lon - a_lon
+    h = math.sin(dlat / 2) ** 2 + math.cos(a_lat) * math.cos(b_lat) * math.sin(dlon / 2) ** 2
+    return 2 * 6_371_000 * math.asin(math.sqrt(h))
 
 def prune_rough(src: point, dst: point, landmarks: list[point], max_dist: float) -> list[point]:
-    f = lambda p: min_dist(src, p) + min_dist(p, dst) <= max_dist
+    f = lambda p: haversine(src, p) + haversine(p, dst) <= max_dist
     return list(filter(f, landmarks))
 
 def prune_fine(profile: str, src: point, dst: point, landmarks: list[point], max_time: float):
@@ -40,16 +43,15 @@ def prune_fine(profile: str, src: point, dst: point, landmarks: list[point], max
     f = lambda item: d[0][item[0]] + d[1][item[0]] <= max_time
     return [l for _, l in filter(f, enumerate(landmarks))]
 
-# for n landmarks, src and dst have indices n and n+1 in d
-def greedy(n: int, d: function[tuple[int, int], float], max: float, score = lambda _: 1)\
+def greedy(n: int, d, max: float, score = lambda _: 1)\
     -> tuple[list[int], float]:
-    path = [n, n+1]
+    path   =  [n, n+1] # n, n+1 are the indices of src, dst in d
     path_d = d(n, n+1)
     visited = [False for _ in range(n)]
 
     while True:
         best = None
-        best_w = 0
+        best_extra, best_w = 0, 0
 
         for l in range(n):
             if not visited[l]:
@@ -60,13 +62,13 @@ def greedy(n: int, d: function[tuple[int, int], float], max: float, score = lamb
                         w = score(l) / (1 + extra)
                         if w > best_w:
                             best = (i, l)
-                            best_w = w
+                            best_extra, best_w = extra, w
         if best == None:
             return path, path_d
 
         i, l = best
         path.insert(i, l)
-        path_d += extra
+        path_d += best_extra
         visited[l] = True
 
 
