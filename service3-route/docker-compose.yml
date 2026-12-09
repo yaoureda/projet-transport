@@ -1,0 +1,62 @@
+x-image: &image
+  image: ghcr.io/project-osrm/osrm-backend:26.11-assertions-debian
+
+x-init: &init
+  <<: *image
+  entrypoint: ["/bin/sh", "-c"]
+  command:
+    - |
+      dir=/data/$$PROFILE
+      flag=$$dir/$PBF.ready
+      [ -f $$flag ] && exit 0
+      mkdir -p $$dir
+      osrm-extract -o $$dir/region.osrm -p /opt/$$PROFILE.lua /data/region.osm.pbf 
+      osrm-partition  $$dir/region.osrm
+      osrm-customize  $$dir/region.osrm
+      rm -f $$dir/*.ready
+      touch $$flag
+  volumes:
+    - osrm-data:/data
+    - ./pbf/${PBF:?}.osm.pbf:/data/region.osm.pbf:ro
+
+x-profile: &profile
+  <<: *image
+  entrypoint: ["/bin/sh", "-c"]
+  command:
+    - osrm-routed --algorithm mld --max-table-size 1000 /data/$$PROFILE/region.osrm
+  volumes:
+    - osrm-data:/data:ro
+
+
+
+services:
+  init-car:
+    <<: *init
+    profiles: [service3]
+    environment: { PROFILE: car }
+  
+  init-foot:
+    <<: *init
+    profiles: [service3]
+    environment: { PROFILE: foot }
+
+  osrm-car:
+    <<: *profile
+    profiles: [service3]
+    depends_on:
+      init-car:
+        condition: service_completed_successfully
+    environment: { PROFILE: car }
+    
+  osrm-foot:
+    <<: *profile
+    profiles: [service3]
+    depends_on:
+      init-foot:
+        condition: service_completed_successfully
+    environment: { PROFILE: foot }
+
+
+
+volumes:
+  osrm-data:

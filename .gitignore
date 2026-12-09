@@ -4,9 +4,6 @@ venv/
 __pycache__/
 *.pyc
 
-# Secrets
-.env
-
 # OS / IDE
 .DS_Store
 .vscode/
@@ -16,6 +13,4 @@ __pycache__/
 node_modules/
 npm-debug.log*
 
-# Variables d'environnement
-.env
-.env.local
+service3-route/pbf

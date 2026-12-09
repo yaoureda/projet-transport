@@ -1,59 +1,80 @@
+include:
+  - service3-route/docker-compose.yml
+
+
 
 services:
-  mongo:
-    image: mongo
-    restart: always
-    ports:
-      - "27017:27017"
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: example
-    volumes:
-      - mongo_data:/data/db
-    healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "-u", "root", "-p", "example", "--authenticationDatabase", "admin", "--eval", "db.adminCommand('ping').ok"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  mongo-express:
-    image: mongo-express
-    restart: always
-    ports:
-      - "8081:8081"
-    environment:
-      ME_CONFIG_MONGODB_ADMINUSERNAME: root
-      ME_CONFIG_MONGODB_ADMINPASSWORD: example
-      ME_CONFIG_MONGODB_URL: mongodb://root:example@mongo:27017/
-      ME_CONFIG_BASICAUTH: "false"
-    depends_on:
-      mongo:
-        condition: service_healthy
+  user:
+    build: ./service1-user
+    profiles: [service1]
+    ports: ["${USER_PORT}:${USER_PORT}"]
+    env_file: .env
 
   lieux:
     build: ./service2-lieux
-    ports:
-      - "3002:3002"
-    environment:
-      MONGO_URI: mongodb://root:example@mongo:27017/
-      MONGO_DB: lieux_db
-      GEOCODE_URL: http://geocoding:3005/geocode
+    profiles: [service2]
+    ports: ["${LIEUX_PORT}:${LIEUX_PORT}"] # todo: remove
     depends_on:
       geocoding:
         condition: service_started
       mongo:
         condition: service_healthy
+    env_file: .env
+    environment:
+      MONGO_DB: lieux_db
+      GEOCODE_URL: http://geocoding:${GEOCODE_PORT}/geocode
+
+  route:
+    build: ./service3-route
+    profiles: [service3]
+    ports: ["${ROUTE_PORT}:${ROUTE_PORT}"]
+    depends_on:
+      - osrm-car
+      - osrm-foot
+    env_file: .env
 
   geocoding:
     build: ./service4-geocode
-    ports:
-      - "3005:3005"
-    environment:
-      MONGO_URI: mongodb://root:example@mongo:27017/
-      MONGO_DB: geocoding_db
+    profiles: [service4]
+    ports: ["${GEOCODE_PORT}:${GEOCODE_PORT}"] # todo: remove
     depends_on:
       mongo:
         condition: service_healthy
+    env_file: .env
+    environment:
+      MONGO_DB: geocoding_db
+
+  mongo:
+    image: mongo
+    profiles: [service1, service2]
+    ports: ["27017:27017"]
+    volumes:
+      - mongo_data:/data/db
+    restart: always
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "-u", "${MONGO_USER}", "-p", "${MONGO_PASSWORD}", "--authenticationDatabase", "admin", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+
+  mongo-express:
+    image: mongo-express
+    profiles: [service1, service2]
+    ports: ["8081:8081"]
+    restart: always
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: ${MONGO_USER}
+      ME_CONFIG_MONGODB_ADMINPASSWORD: ${MONGO_PASSWORD}
+      ME_CONFIG_MONGODB_URL: ${MONGO_URI}
+      ME_CONFIG_BASICAUTH: "false"
+
+ 
 
 volumes:
   mongo_data:
