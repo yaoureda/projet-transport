@@ -13,7 +13,7 @@ services:
   lieux:
     build: ./service2-lieux
     profiles: [service2]
-    ports: ["${LIEUX_PORT}:${LIEUX_PORT}"] # todo: remove
+    ports: ["${LIEUX_PORT}:${LIEUX_PORT}"]
     depends_on:
       geocoding:
         condition: service_started
@@ -31,12 +31,13 @@ services:
     depends_on:
       - osrm-car
       - osrm-foot
+      - lieux
     env_file: .env
 
   geocoding:
     build: ./service4-geocode
     profiles: [service4]
-    ports: ["${GEOCODE_PORT}:${GEOCODE_PORT}"] # todo: remove
+    ports: ["${GEOCODE_PORT}:${GEOCODE_PORT}"]
     depends_on:
       mongo:
         condition: service_healthy
