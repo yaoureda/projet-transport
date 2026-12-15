@@ -1,0 +1,159 @@
+openapi: 3.0.3
+info:
+  title: API Route - Projet Transport
+  version: 1.0.0
+  description: |
+    Calcul et visualisation d'itinéraires à pied ou en voiture, avec des
+    points d'intérêt et un pourcentage de détour autorisé. Les cartes sont
+    générées avec Folium à partir des itinéraires calculés avec OSRM.
+servers:
+  - url: http://localhost:5002
+    description: Serveur local Docker
+tags:
+  - name: Route
+    description: Calcul des itinéraires
+paths:
+  /route:
+    get:
+      tags: [Route]
+      operationId: getRoute
+      summary: Calculer un itinéraire
+      description: Calcule un itinéraire selon les paramètres fournis, sans authentification obligatoire.
+      parameters:
+        - $ref: '#/components/parameters/Source'
+        - $ref: '#/components/parameters/Destination'
+        - $ref: '#/components/parameters/Types'
+        - name: profile
+          in: query
+          description: Mode de déplacement pris en charge par OSRM.
+          required: false
+          schema:
+            type: string
+            enum: [car, foot]
+            default: car
+        - name: p
+          in: query
+          description: Pourcentage de temps supplémentaire autorisé par rapport au trajet direct.
+          required: false
+          schema:
+            type: integer
+            default: 20
+          example: 30
+      responses:
+        '200':
+          $ref: '#/components/responses/Map'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /route/personalized:
+    get:
+      tags: [Route]
+      operationId: getPersonalizedRoute
+      summary: Calculer un itinéraire personnalisé
+      description: |
+        Récupère les préférences de l'utilisateur auprès du service User via
+        GET /preferences, en transmettant son authentification JWT.
+        Le profil et le pourcentage de détour proviennent des préférences
+        enregistrées (par défaut car et 20). Les paramètres profile et p
+        éventuellement présents dans l'URL ne sont pas utilisés.
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Source'
+        - $ref: '#/components/parameters/Destination'
+        - $ref: '#/components/parameters/Types'
+      responses:
+        '200':
+          $ref: '#/components/responses/Map'
+        '400':
+          description: Profil non pris en charge ou pourcentage de détour négatif.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error:
+                    type: string
+              examples:
+                invalidProfile:
+                  value: {error: Invalid profile}
+                invalidPercentage:
+                  value: {error: Invalid percentage}
+        '401':
+          description: JWT absent ou expiré.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JwtError'
+        '422':
+          description: JWT invalide (selon les gestionnaires par défaut de Flask-JWT-Extended).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JwtError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: access_token_cookie
+      description: Cookie JWT créé par le service User lors de la connexion.
+  parameters:
+    Source:
+      name: src
+      in: query
+      description: Nom ou adresse du lieu de départ.
+      required: false
+      schema:
+        type: string
+        default: imt atlantique nantes
+    Destination:
+      name: dst
+      in: query
+      description: Nom ou adresse du lieu d'arrivée.
+      required: false
+      schema:
+        type: string
+        default: gare de nantes
+    Types:
+      name: types
+      in: query
+      description: Catégories de points d'intérêt séparées par une virgule. La casse est ignorée.
+      required: false
+      style: form
+      explode: false
+      schema:
+        type: array
+        items:
+          type: string
+          enum: [PARK, TOILET]
+        default: [TOILET]
+      example: [PARK, TOILET]
+  schemas:
+    JwtError:
+      type: object
+      properties:
+        msg:
+          type: string
+  responses:
+    Map:
+      description: Carte interactive HTML contenant le tracé et les marqueurs des points d'intérêt.
+      content:
+        text/html:
+          schema:
+            type: string
+    InternalError:
+      description: |
+        Erreur interne non interceptée, par exemple un échec de communication
+        avec un service dépendant, une erreur OSRM ou une valeur p non convertible en entier.
+      content:
+        text/html:
+          schema:
+            type: string

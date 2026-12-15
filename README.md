@@ -1,31 +1,86 @@
-## Projet transport - UE Microservices
+# Projet Transport
 
+## Auteurs
 
-# Service 2 : Lieux
+Adrien BUECHER
+Ossama EL HADARY
+Nicolas TRAVERT
+Reda YAOU
 
-Renvoie les coordonnées du départ, de l'arrivée et le lieu le plus proche du trajet (park ou toilet au choix).
-API GraphQL : `POST http://lieux:3002/graphql` (depuis un conteneur) ou `http://localhost:3002/graphql` (Insomnia).
+## Présentation
 
+Ce projet permet de calculer des itinéraires personnalisés à pied ou
+en voiture, en passant par des points d'intérêt (parcs et toilettes
+publiques), tout en respectant un pourcentage de détour autorisé.
 
+L'utilisateur peut également créer un compte et enregistrer ses
+préférences de déplacement. Il s'agit du profile (foot ou car) et le détour 
+autorisé (int)
 
-## Requêtes
-
-- **`geocode(req)`** : nom de lieu ou adresse → `{label, lat, lon}`, ou `null` si introuvable. Source : API IGN, limitée à Nantes.
-
-- **`geocode_arr_dep(start, end, type=None)`** : géocode le départ et l'arrivée en un appel → `{start, end}`.
-  
-  Option : `nearest_location`, le parc qui rallonge le moins le trajet départ → lieu → arrivée.
-  
-  Il faut mentionner le type de lieu (PARK ou TOILET) si l'on veut `nearest_location`
-
-- **`get_locations(type)`** : liste de tous les lieux de type `type` de Nantes → `[{label, lat, lon}]`. Source : open data Nantes Métropole, stockée dans MongoDB.
-
-- **`get_nearest_location(type, start_lat, start_lon, end_lat, end_lon)`** : même calcul que `nearest_location`, mais à partir de coordonnées → `{location, total_distance_km}` (distance à vol d'oiseau).
-
-
-
-## Exemple de requête principale 
-```graphql
-query { geocode_arr_dep(start: "gare de nantes", end: "imt atlantique", type: TOILET) { start { label lat lon } end { label lat lon } nearest_location { location { label lat lon } total_distance_km } } }
+Exemple de préférence utilisateur:
+```json
+{
+    "profile": "foot",
+    "p": 30
+}
 ```
-Lieu introuvable → `null`.
+
+## Tests Insomia
+
+Des tests Insomia pour tous les services sont disponibles sur la racine du projet.
+
+Un fichier GET_TESTS.md présent sur le dossier /service3-route permet de tester les 
+GET du service 3 qui ne demandent pas d'authentification préalable. Ils permettent de 
+visualiser la carte avec les lieux d'intérêt.
+
+## Architecture
+
+Le projet repose sur quatre microservices :
+
+| Service | Langage | Type d'API | Fonctionnalités | Port |
+| --- | --- | --- | --- | --- |
+| User | Python | REST | Gestion des utilisateurs, authentification JWT et préférences | 5000 |
+| Lieux | Python | GraphQL | Récupération et recherche des points d'intérêt | 3002 |
+| Route | Python | REST | Calcul et visualisation des itinéraires avec OSRM | 5002 |
+| Geocoding | JavaScript | REST | Conversion des noms de lieux en coordonnées GPS | 3005 |
+
+Les données sont stockées dans MongoDB.
+
+## Installation et lancement
+
+**Attention :** Le lancement du projet nécessite le téléchargement d'un
+fichier OpenStreetMap contenant les données géographiques de la
+région Pays de la Loire.
+
+En raison de sa taille importante, ce fichier n'est pas inclus dans le
+dépôt GitHub et a été ajouté au `.gitignore`.
+
+Le téléchargement du fichier et la première initialisation des
+conteneurs Docker peuvent prendre une vingtaine de minutes, selon
+les performances de la machine et la connexion Internet.
+
+Les données générées sont ensuite conservées dans un volume Docker,
+ce qui permet d'accélérer les lancements suivants.
+
+### Téléchargement des données OpenStreetMap
+
+Depuis la racine du projet :
+
+```bash
+mkdir -p service3-route/pbf
+
+curl -fL https://download.geofabrik.de/europe/france/pays-de-la-loire-latest.osm.pbf \
+-o service3-route/pbf/pays-de-la-loire.osm.pbf
+```
+
+### Lancement
+
+```bash
+docker compose up --build -d
+```
+
+Vérifier l'état des conteneurs :
+
+```bash
+docker compose ps -a
+```

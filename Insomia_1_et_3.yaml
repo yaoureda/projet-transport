@@ -1,0 +1,184 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: service 1 et 3 DEMO
+meta:
+  id: wrk_7e96f919bc224f9cbd44012cae93dddb
+  created: 1797375043217
+  modified: 1797375785641
+  description: ""
+collection:
+  - url: http://localhost:5000/signup
+    name: New Request
+    meta:
+      id: req_d54816bb834a41fbbd12ad661685675a
+      created: 1797375049869
+      modified: 1797376173572
+      isPrivate: false
+      description: ""
+      sortKey: -1797375049869
+    method: POST
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "id": "2",
+          "password": "test123",
+          "name": "Reda"
+        }
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: http://localhost:5000/login?name=Reda&password=test123
+    name: New Request
+    meta:
+      id: req_a4b5ceca6a5b4c72ae2e1c658f6f8f26
+      created: 1797375436739
+      modified: 1797376154983
+      isPrivate: false
+      description: ""
+      sortKey: -1797375436739
+    method: POST
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: http://localhost:5000/user/2
+    name: New Request
+    meta:
+      id: req_046d4cadbc384172ab1816e70c54e6fe
+      created: 1797375468169
+      modified: 1797376193012
+      isPrivate: false
+      description: ""
+      sortKey: -1797375468169
+    method: GET
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: http://localhost:5000/user/2
+    name: New Request
+    meta:
+      id: req_7c430e5ff4cd41caa00b40b68aaefd13
+      created: 1797375500666
+      modified: 1797376537371
+      isPrivate: false
+      description: ""
+      sortKey: -1797375500666
+    method: PUT
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "profile": "car",
+          "p": 10
+        }
+    headers:
+      - name: Content-Type
+        value: application/json
+    authentication:
+      type: bearer
+      token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmcmVzaCI6ZmFsc2UsImlhdCI6MTc5NzM3NjE4NCwianRpIjoiODQxM2MwYTQtYjFhMS00ZDlmLWEwNDctZTBhOGI4Y2NjNjY2IiwidHlwZSI6ImFjY2VzcyIsInN1YiI6IjIiLCJuYmYiOjE3OTczNzYxODQsImNzcmYiOiIzYmViYjNmMS0yNzA0LTQzYzUtYWZlNC1hYjlmOTcyMmE0MGMiLCJleHAiOjE3OTczNzcwODQsImFkbWluIjpmYWxzZX0.v9cO3bSFEHfXO79Ggc3O4997kT3Opg2k9rFXP3hLdZY
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: http://localhost:5000/preferences
+    name: New Request
+    meta:
+      id: req_01321599b57f48aba1716ecb1183c0c7
+      created: 1797375641852
+      modified: 1797375670912
+      isPrivate: false
+      description: ""
+      sortKey: -1797375641852
+    method: GET
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: http://localhost:5002/route/personalized
+    name: New Request
+    meta:
+      id: req_bf65abdc79a84422bf948e7d4583d4b0
+      created: 1797375672183
+      modified: 1797376463274
+      isPrivate: false
+      description: ""
+      sortKey: -1797375672183
+    method: GET
+    parameters:
+      - name: src
+        value: imt atlantique nantes
+        description: ""
+        disabled: false
+      - name: dst
+        value: gare de nantes
+        description: ""
+        disabled: false
+      - name: types
+        value: PARK,TOILET
+        description: ""
+        disabled: false
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_ad9c6d1048470c854ab32249be2dca85e8f01cc1
+    created: 1797375043250
+    modified: 1797376184887
+  cookies:
+    - id: 570598f4-1612-4c29-b795-e414eef848b0
+      key: access_token_cookie
+      value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmcmVzaCI6ZmFsc2UsImlhdCI6MTc5NzM3NjE4NCwianRpIjoiODQxM2MwYTQtYjFhMS00ZDlmLWEwNDctZTBhOGI4Y2NjNjY2IiwidHlwZSI6ImFjY2VzcyIsInN1YiI6IjIiLCJuYmYiOjE3OTczNzYxODQsImNzcmYiOiIzYmViYjNmMS0yNzA0LTQzYzUtYWZlNC1hYjlmOTcyMmE0MGMiLCJleHAiOjE3OTczNzcwODQsImFkbWluIjpmYWxzZX0.v9cO3bSFEHfXO79Ggc3O4997kT3Opg2k9rFXP3hLdZY
+      domain: localhost
+      path: /
+      secure: false
+      httpOnly: true
+      hostOnly: true
+    - id: c7bef66f-c10e-4cc4-a4f9-1627dfb2962b
+      key: csrf_access_token
+      value: 3bebb3f1-2704-43c5-afe4-ab9f9722a40c
+      domain: localhost
+      path: /
+      secure: false
+      httpOnly: false
+      hostOnly: true
+environments:
+  name: Base Environment
+  meta:
+    id: env_ad9c6d1048470c854ab32249be2dca85e8f01cc1
+    created: 1797375043228
+    modified: 1797375043228
+    isPrivate: false

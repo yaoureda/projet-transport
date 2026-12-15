@@ -1,0 +1,224 @@
+openapi: 3.0.3
+info:
+  title: Service User - Projet Transport
+  version: 1.0.0
+  description: Gestion des comptes, authentification JWT et préférences de déplacement.
+servers:
+  - url: http://localhost:5000
+paths:
+  /signup:
+    post:
+      summary: Créer un utilisateur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Signup'
+      responses:
+        '200':
+          description: Utilisateur créé
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: {type: string, example: signed up}
+        '403':
+          description: Identifiant déjà utilisé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {Error: id taken}
+  /login:
+    post:
+      summary: Authentifier un utilisateur
+      parameters:
+        - name: name
+          in: query
+          required: true
+          schema: {type: string, example: Reda}
+        - name: password
+          in: query
+          required: true
+          schema: {type: string, format: password, example: test123}
+      responses:
+        '200':
+          description: Token JWT retourné et cookie d'accès défini
+          headers:
+            Set-Cookie:
+              schema: {type: string}
+              description: Cookies d'authentification JWT et de protection CSRF.
+          content:
+            application/json:
+              schema: {type: string, description: Token JWT}
+        '400':
+          description: Identifiants incorrects
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {Error: User not in database}
+  /user/{userid}:
+    parameters:
+      - name: userid
+        in: path
+        required: true
+        schema: {type: string, example: '1'}
+    get:
+      summary: Récupérer les informations d'un utilisateur
+      description: Accessible à l'utilisateur concerné ou à un administrateur.
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/InvalidToken'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Utilisateur introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {Error: User in not in database}
+    put:
+      summary: Enregistrer les préférences d'un utilisateur
+      description: Réservé à l'utilisateur concerné. Remplace intégralement ses préférences existantes.
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+          csrfAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Preferences'
+      responses:
+        '200':
+          $ref: '#/components/responses/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/InvalidToken'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /preferences:
+    get:
+      summary: Récupérer les préférences de l'utilisateur connecté
+      description: Retourne un objet vide si aucune préférence n'a été enregistrée.
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Préférences enregistrées
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/InvalidToken'
+        '404':
+          description: Utilisateur introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {Error: User not found}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: access_token_cookie
+    csrfAuth:
+      type: apiKey
+      in: header
+      name: X-CSRF-TOKEN
+  schemas:
+    Signup:
+      type: object
+      required: [id, name, password]
+      properties:
+        id: {type: string, example: '1'}
+        name: {type: string, example: Reda}
+        password: {type: string, format: password, example: test123}
+        admin: {type: boolean, default: false}
+    Preferences:
+      type: object
+      description: Objet libre accepté par le service User. Le service Route exploite notamment profile et p.
+      additionalProperties: true
+      properties:
+        profile:
+          type: string
+          description: Mode de déplacement attendu par Route (car ou foot).
+          example: foot
+        p:
+          type: integer
+          description: Pourcentage de détour autorisé attendu par Route.
+          example: 30
+      example: {profile: foot, p: 30}
+    User:
+      type: object
+      nullable: true
+      properties:
+        _id:
+          type: object
+          properties:
+            $oid: {type: string}
+        id: {type: string, example: '1'}
+        name: {type: string, example: Reda}
+        password: {type: string, description: Hash SHA-256 actuellement retourné par le service}
+        admin: {type: boolean}
+        last_active: {type: integer, format: int64, description: Date de dernière connexion (timestamp Unix)}
+        preferences:
+          $ref: '#/components/schemas/Preferences'
+    Error:
+      type: object
+      properties:
+        Error: {type: string}
+    JWTError:
+      type: object
+      properties:
+        msg: {type: string}
+  responses:
+    User:
+      description: Informations utilisateur sérialisées au format JSON étendu MongoDB. Le PUT peut retourner null si l'utilisateur n'existe plus.
+      content:
+        text/html:
+          schema:
+            type: string
+          example: '{"id":"1","name":"Reda","admin":false,"preferences":{"profile":"foot","p":30}}'
+    Unauthorized:
+      description: Authentification absente, expirée ou protection CSRF non satisfaite
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/JWTError'
+    InvalidToken:
+      description: Token JWT invalide
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/JWTError'
+    Forbidden:
+      description: Accès refusé
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example: {Error: Access denied}
