@@ -117,6 +117,18 @@ def add_preferences(userid):
    user = collection.find_one(query)
 
    return make_response(dumps(user), 200)
+
+# get preferences
+@app.route("/preferences", methods=["GET"])
+@jwt_required()
+def get_preferences():
+    userid = get_jwt_identity()
+    user = collection.find_one({"id": userid})
+
+    if user is None:
+        return jsonify({"Error": "User not found"}), 404
+
+    return jsonify(user.get("preferences", {})), 200
    
 
 
