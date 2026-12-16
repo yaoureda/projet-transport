@@ -6,6 +6,7 @@ import requests
 import polyline
 
 LIEUX_PORT = os.getenv("LIEUX_PORT")
+GEOCODING_PORT = os.getenv("GEOCODE_PORT")
 
 class point(NamedTuple):
     lat: float
@@ -14,30 +15,20 @@ class point(NamedTuple):
     def __str__(self):
         return f"{self.lon:.6f},{self.lat:.6f}"
 
-    # la longueur de la liste labels est toujours 2 et contient le départ et l'arrivée
     @classmethod
     def from_labels(cls, labels: list[str]) -> list[Self]:
-        resp = requests.post(
-            f"http://lieux:{LIEUX_PORT}/graphql",
-            json={
-                "query": f"""
-                    query {{
-                        geocode_arr_dep(start: "{labels[0]}", end: "{labels[1]}") {{
-                            start {{ lat lon }}
-                            end {{ lat lon }}
-                        }}
-                    }}
-                """
-            }
-        )
+        points = []
 
-        resp.raise_for_status()
-        trip = resp.json()["data"]["geocode_arr_dep"]
+        for label in labels:
+            resp = requests.get(
+                f"http://geocoding:{GEOCODING_PORT}/geocode",
+                params={"label": label}
+            )
 
-        return [
-            cls(trip["start"]["lat"], trip["start"]["lon"]),
-            cls(trip["end"]["lat"], trip["end"]["lon"])
-        ]
+            resp.raise_for_status()
+            points.append(cls(resp.json()["lat"], resp.json()["lon"]))
+
+        return points
 
     @classmethod
     def from_types(cls, types: list[str]):

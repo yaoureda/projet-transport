@@ -32,6 +32,8 @@ services:
       - osrm-car
       - osrm-foot
       - lieux
+      - geocoding
+      - user
     env_file: .env
 
   geocoding:
