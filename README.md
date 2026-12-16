@@ -84,3 +84,9 @@ Vérifier l'état des conteneurs :
 ```bash
 docker compose ps -a
 ```
+
+### Arrêt de l'application
+
+```bash
+docker compose down
+```
