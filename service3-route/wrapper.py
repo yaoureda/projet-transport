@@ -5,9 +5,7 @@ from urllib.parse import quote
 import requests
 import polyline
 
-LIEUX_PORT     = os.getenv("LIEUX_PORT")
-
-
+LIEUX_PORT = os.getenv("LIEUX_PORT")
 
 class point(NamedTuple):
     lat: float
@@ -22,18 +20,14 @@ class point(NamedTuple):
         resp = requests.post(
             f"http://lieux:{LIEUX_PORT}/graphql",
             json={
-                "query": """
-                    query ($start: String!, $end: String!) {
-                        geocode_arr_dep(start: $start, end: $end) {
-                            start { lat lon }
-                            end { lat lon }
-                        }
-                    }
-                """,
-                "variables": {
-                    "start": labels[0],
-                    "end": labels[1]
-                }
+                "query": f"""
+                    query {{
+                        geocode_arr_dep(start: "{labels[0]}", end: "{labels[1]}") {{
+                            start {{ lat lon }}
+                            end {{ lat lon }}
+                        }}
+                    }}
+                """
             }
         )
 
