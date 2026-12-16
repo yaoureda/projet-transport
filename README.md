@@ -25,6 +25,12 @@ Exemple de préférence utilisateur:
 }
 ```
 
+## Fonctionnement principal
+
+Le service 3 fait appel au service 2 pour récupérer les coordonnées des points d'intérêt (parcs et toilettes publiques), au service 4 pour obtenir les coordonnées du départ et de l'arrivée, et au service 1 pour récupérer les préférences de l'utilisateur (mode de déplacement et pourcentage de détour autorisé).
+
+Il exploite ensuite OSRM et un algorithme glouton pour calculer un itinéraire adapté à ces préférences, puis retourne une carte interactive via l'endpoint /route/personalized.
+
 ## Tests Insomia
 
 Des tests Insomia pour tous les services sont disponibles sur la racine du projet.
